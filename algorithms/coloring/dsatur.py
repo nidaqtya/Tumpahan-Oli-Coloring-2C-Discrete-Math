@@ -1,0 +1,111 @@
+from core.base_algorithm import BaseGraphAlgorithm
+from core.graph_model import SpatialGraphModel
+
+
+class DSATURColoring(BaseGraphAlgorithm):
+    """Algoritma Graph Coloring menggunakan metode DSATUR."""
+
+    def __init__(self, model: SpatialGraphModel):
+        super().__init__(model)
+        self.colors = {}
+
+    def get_neighbors(self, node):
+        """Mengambil tetangga dengan menganggap konflik dua arah."""
+        neighbors = set(self.graph.successors(node))
+        neighbors.update(self.graph.predecessors(node))
+        return neighbors
+
+    def get_saturation_degree(self, node):
+        """Menghitung jumlah warna berbeda pada tetangga."""
+        neighbor_colors = {
+            self.colors[neighbor]
+            for neighbor in self.get_neighbors(node)
+            if self.colors.get(neighbor) is not None
+        }
+
+        return len(neighbor_colors)
+
+    def get_degree(self, node):
+        """Menghitung jumlah tetangga suatu simpul."""
+        return len(self.get_neighbors(node))
+
+    def get_available_color(self, node):
+        """Mencari warna terkecil yang belum digunakan tetangga."""
+        neighbor_colors = {
+            self.colors[neighbor]
+            for neighbor in self.get_neighbors(node)
+            if self.colors.get(neighbor) is not None
+        }
+
+        color = 0
+
+        while color in neighbor_colors:
+            color += 1
+
+        return color
+
+    def run(self, start_node=None, goal_node=None):
+        """Menjalankan proses pewarnaan graf menggunakan DSATUR."""
+        nodes = sorted(self.graph.nodes())
+
+        self.colors = {node: None for node in nodes}
+
+        self.log_step(
+            event_type="INITIALIZATION",
+            state_mutations={
+                "total_nodes": len(nodes),
+                "colors": self.colors.copy()
+            }
+        )
+
+        while any(color is None for color in self.colors.values()):
+
+            uncolored_nodes = [
+                node for node in nodes
+                if self.colors[node] is None
+            ]
+
+            selected_node = max(
+                uncolored_nodes,
+                key=lambda node: (
+                    self.get_saturation_degree(node),
+                    self.get_degree(node),
+                    -node
+                )
+            )
+
+            saturation = self.get_saturation_degree(selected_node)
+            degree = self.get_degree(selected_node)
+            color = self.get_available_color(selected_node)
+
+            self.colors[selected_node] = color
+
+            self.log_step(
+                event_type="COLOR_ASSIGNED",
+                state_mutations={
+                    "current_node": selected_node,
+                    "saturation_degree": saturation,
+                    "degree": degree,
+                    "assigned_color": color,
+                    "colors": self.colors.copy()
+                }
+            )
+
+        return self.colors
+
+    def handle_dynamic_event(self, event_data):
+        """Menangani perubahan graf dan menjalankan ulang pewarnaan."""
+        edge = event_data.get("edge")
+
+        if edge is not None:
+            u, v = edge
+
+            if u not in self.graph or v not in self.graph:
+                raise ValueError(
+                    "Simpul konflik tidak ditemukan dalam graf."
+                )
+
+            self.model.add_weighted_edge(u, v, 1.0)
+            self.model.add_weighted_edge(v, u, 1.0)
+
+        return self.run()

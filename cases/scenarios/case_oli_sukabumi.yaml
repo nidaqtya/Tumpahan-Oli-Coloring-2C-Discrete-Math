@@ -92,7 +92,7 @@ edges:
     to: 5
     weight: 2.0
     capacity: 450.0     # Konflik Gg. Anggrek (450 kend/jam)
-  - from: 6
+  - from: 5
     to: 8
     weight: 2.0
     capacity: 400.0     # Konflik Jalur Utara Kopi Kenangan - Yomart (400 kend/jam)
@@ -100,24 +100,22 @@ edges:
     to: 10
     weight: 2.0
     capacity: 450.0     # Konflik Gg. Jaksa (450 kend/jam)
-  - from: 9
-    to: 11
+  - from: 10
+    to: 12
     weight: 2.0
     capacity: 750.0     # Konflik Lingkar Ramayana (750 kend/jam)
 
 execution_plan:
+  algorithm: "dsatur"
   start_node: 1
   goal_node: 12
   events:
     - step: 1
       type: "CONFLICT_NODE_TRIGGER"
       target_node: 10
-      description: "Tumpahan oli paling tebal di Depan Mal Ramayana (Node 10 / V10, beban 1200 kend/jam)! Membutuhkan penjadwalan 3 gelombang warna (3 unit Damkar) agar segmen bersebelahan dan jalur gang alternatif tidak overload."
+      description: "Evaluasi awal puncak kemacetan di Depan Mal Ramayana (V10, 1200 kend/jam) dengan alokasi 3 gelombang warna (3 unit Damkar)."
     - step: 2
       type: "ADD_CONFLICT_EDGE"
-      target_node: 7
-      from: 7
-      to: 10
-      weight: 2.0
-      capacity: 750.0
-      description: "Gangguan dinamis pada t=15 menit: Gg. Jaksa tertutup kendaraan mogok sehingga arus V7 dan V10 menumpuk ke Lingkar Ramayana, memunculkan sisi konflik baru (7, 10) yang menuntut re-coloring."
+      target_edge: [7, 10]
+      new_weight: 2.0
+      description: "Gangguan dinamis pada t=15 menit: Gg. Jaksa tertutup kendaraan mogok sehingga arus V7 dan V10 menumpuk ke Lingkar Ramayana, memunculkan sisi konflik baru (7, 10)."

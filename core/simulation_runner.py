@@ -13,6 +13,7 @@ class RerouteResult:
     path: List[int]
     cost: float
     elapsed_ms: float
+    color_map: Optional[Dict[int, int]] = None
 
 
 @dataclass
@@ -24,6 +25,7 @@ class SimulationResult:
     initial_elapsed_ms: float
     reroutes: List[RerouteResult] = field(default_factory=list)
     skipped_events: List[Dict[str, Any]] = field(default_factory=list)
+    initial_colors: Optional[Dict[int, int]] = None
 
 
 class SimulationObserver:
@@ -58,13 +60,28 @@ class SimulationRunner:
     def attach(self, observer: SimulationObserver) -> None:
         self.observers.append(observer)
 
+    @staticmethod
+    def _normalize_output(raw_output: Any) -> Tuple[List[int], float, Optional[Dict[int, int]]]:
+        """Menyesuaikan output dict (graph coloring) maupun tuple (path, cost)."""
+        if isinstance(raw_output, dict):
+            ordered_nodes = [
+                node for node, _ in sorted(raw_output.items(), key=lambda item: (item[1], item[0]))
+            ]
+            chromatic_number = float(len(set(raw_output.values())))
+            return ordered_nodes, chromatic_number, dict(raw_output)
+
+        path, cost = raw_output
+        return list(path), float(cost), None
+
     def execute(self) -> SimulationResult:
-        start_node = self.plan["start_node"]
-        goal_node = self.plan["goal_node"]
+        start_node = self.plan.get("start_node")
+        goal_node = self.plan.get("goal_node")
 
         t_start = time.perf_counter()
-        path, cost = self.solver.run(start_node, goal_node)
+        raw_initial = self.solver.run(start_node, goal_node)
         initial_elapsed_ms = (time.perf_counter() - t_start) * 1000
+
+        path, cost, color_map = self._normalize_output(raw_initial)
 
         result = SimulationResult(
             metadata=self.metadata,
@@ -72,6 +89,7 @@ class SimulationRunner:
             initial_path=path,
             initial_cost=cost,
             initial_elapsed_ms=initial_elapsed_ms,
+            initial_colors=color_map,
         )
         self._notify("on_initial_route", result)
 
@@ -89,27 +107,55 @@ class SimulationRunner:
         return result
 
     def _execute_event(
-        self, event: Dict[str, Any], start_node: int, goal_node: int
+        self, event: Dict[str, Any], start_node: Optional[int], goal_node: Optional[int]
     ) -> RerouteResult:
-        target_edge = tuple(event["target_edge"])
+        raw_edge = event.get("target_edge") or event.get("edge")
+        if raw_edge is None and "from" in event and "to" in event:
+            raw_edge = (event["from"], event["to"])
+
+        if raw_edge is not None:
+            target_edge = (int(raw_edge[0]), int(raw_edge[1]))
+        elif "target_node" in event:
+            node_id = int(event["target_node"])
+            target_edge = (node_id, node_id)
+        else:
+            first_node = next(iter(self.solver.graph.nodes()), 1)
+            target_edge = (first_node, first_node)
+
+        new_weight = float(event.get("new_weight", event.get("weight", 1.0)))
+
         event_data = {
+            "type": event.get("type", "ADD_CONFLICT_EDGE"),
+            "description": event.get("description", ""),
             "edge": target_edge,
-            "new_weight": event["new_weight"],
+            "target_edge": target_edge,
+            "new_weight": new_weight,
+            "weight": new_weight,
             "start": start_node,
             "goal": goal_node,
         }
+        if raw_edge is not None:
+            event_data["from"] = target_edge[0]
+            event_data["to"] = target_edge[1]
+        if "target_node" in event:
+            event_data["target_node"] = event["target_node"]
+        if "capacity" in event:
+            event_data["capacity"] = event["capacity"]
 
         t_start = time.perf_counter()
-        path, cost = self.solver.handle_dynamic_event(event_data)
+        raw_reroute = self.solver.handle_dynamic_event(event_data)
         elapsed_ms = (time.perf_counter() - t_start) * 1000
+
+        path, cost, color_map = self._normalize_output(raw_reroute)
 
         return RerouteResult(
             description=event.get("description", ""),
             target_edge=target_edge,
-            new_weight=event["new_weight"],
+            new_weight=new_weight,
             path=path,
             cost=cost,
             elapsed_ms=elapsed_ms,
+            color_map=color_map,
         )
 
     def _notify(self, hook: str, *args) -> None:

@@ -29,22 +29,28 @@ class VisualizerSnapshotObserver(SimulationObserver):
         self.visualizer = SimpleGraphVisualizer(graph)
 
     def on_initial_route(self, result: SimulationResult) -> None:
+        color_map = getattr(result, "initial_colors", None)
+        label_prefix = "Alokasi Gelombang" if color_map else "Rute Awal"
         self.visualizer.draw_snapshot(
             title=(
                 f"Kondisi Normal - {result.metadata['title']}\n"
-                f"Rute Awal: {result.initial_path} (Cost: {result.initial_cost})"
+                f"{label_prefix}: {result.initial_path} (Cost: {result.initial_cost})"
             ),
             active_path=result.initial_path,
+            color_map=color_map,
         )
 
     def on_reroute(self, result: SimulationResult, reroute: RerouteResult) -> None:
+        color_map = getattr(reroute, "color_map", None)
+        label_prefix = "Alokasi Baru" if color_map else "Rute Baru"
         self.visualizer.draw_snapshot(
             title=(
                 f"Event: {reroute.description}\n"
-                f"Rute Baru: {reroute.path} (Cost: {reroute.cost})"
+                f"{label_prefix}: {reroute.path} (Cost: {reroute.cost})"
             ),
             active_path=reroute.path,
             highlighted_edge=reroute.target_edge,
+            color_map=color_map,
         )
 
 

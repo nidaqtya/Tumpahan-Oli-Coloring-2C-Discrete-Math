@@ -1,0 +1,119 @@
+case_id: "case_cibadak_oli"
+title: "Penjadwalan Pembersihan Tumpahan Oli Jalan Nasional Cibadak"
+description: "Skenario N=12 berbasis Graph Coloring (3 Gelombang / 3 Unit Damkar) dengan 15 sisi konflik (11 ketetanggaan ruas utama dan 4 batas kapasitas jalur gang alternatif) di koridor Simpang Ratu - Mal Ramayana Cibadak."
+
+nodes:
+  - id: 1
+    label: "V1 - Simpang Ratu (Start)"
+    pos: [0.0, 5.0]
+  - id: 2
+    label: "V2 - Mutiara Salon Cibadak"
+    pos: [5.0, 3.0]
+  - id: 3
+    label: "V3 - Pelangi Cibadak"
+    pos: [10.0, 1.5]
+  - id: 4
+    label: "V4 - PHD Indonesia Cibadak"
+    pos: [15.0, 0.5]
+  - id: 5
+    label: "V5 - Selatan PHD Cibadak"
+    pos: [20.0, 0.0]
+  - id: 6
+    label: "V6 - RS DKH / Yomart Cibadak"
+    pos: [25.0, -0.5]
+  - id: 7
+    label: "V7 - Lapis Bogor Sangkuriang"
+    pos: [30.0, -1.0]
+  - id: 8
+    label: "V8 - Erafone Cibadak"
+    pos: [35.0, -1.5]
+  - id: 9
+    label: "V9 - The Public Coffee"
+    pos: [40.0, -2.0]
+  - id: 10
+    label: "V10 - Depan Mal Ramayana Cibadak"
+    pos: [45.0, -2.5]
+  - id: 11
+    label: "V11 - CFC Ramayana Cibadak"
+    pos: [50.0, -3.0]
+  - id: 12
+    label: "V12 - Ujung Timur Raya Bogor (Goal)"
+    pos: [55.0, -3.5]
+
+edges:
+  # --- 11 Sisi Ketetanggaan Fisik Ruas Jalan Utama (Kapasitas Arteri: 1200 kend/jam) ---
+  - from: 1
+    to: 2
+    weight: 1.0
+    capacity: 1200.0
+  - from: 2
+    to: 3
+    weight: 1.0
+    capacity: 1200.0
+  - from: 3
+    to: 4
+    weight: 1.0
+    capacity: 1200.0
+  - from: 4
+    to: 5
+    weight: 1.0
+    capacity: 1200.0
+  - from: 5
+    to: 6
+    weight: 1.0
+    capacity: 1200.0
+  - from: 6
+    to: 7
+    weight: 1.0
+    capacity: 1200.0
+  - from: 7
+    to: 8
+    weight: 1.0
+    capacity: 1200.0
+  - from: 8
+    to: 9
+    weight: 1.0
+    capacity: 1200.0
+  - from: 9
+    to: 10
+    weight: 1.0
+    capacity: 1200.0
+  - from: 10
+    to: 11
+    weight: 1.0
+    capacity: 1200.0
+  - from: 11
+    to: 12
+    weight: 1.0
+    capacity: 1200.0
+
+  # --- 4 Sisi Konflik Kapasitas Gang Alternatif (C_jalur) ---
+  - from: 3
+    to: 5
+    weight: 2.0
+    capacity: 450.0     # Konflik Gg. Anggrek (450 kend/jam)
+  - from: 6
+    to: 8
+    weight: 2.0
+    capacity: 400.0     # Konflik Jalur Utara Kopi Kenangan - Yomart (400 kend/jam)
+  - from: 8
+    to: 10
+    weight: 2.0
+    capacity: 450.0     # Konflik Gg. Jaksa (450 kend/jam)
+  - from: 9
+    to: 11
+    weight: 2.0
+    capacity: 750.0     # Konflik Lingkar Ramayana (750 kend/jam)
+
+execution_plan:
+  start_node: 1
+  goal_node: 12
+  events:
+    - step: 1
+      type: "CONFLICT_NODE_TRIGGER"
+      target_node: 10
+      description: "Tumpahan oli paling tebal di Depan Mal Ramayana (Node 10 / V10, beban 1200 kend/jam)! Membutuhkan penjadwalan 3 gelombang warna (3 unit Damkar) agar segmen bersebelahan dan jalur gang alternatif tidak overload."
+    - step: 2
+      type: "CONFLICT_NODE_TRIGGER"
+      target_node: 7
+      description: "Gangguan dinamis pada t=15 menit: Gg. Jaksa tertutup kendaraan mogok sehingga arus V7 dan V10 menumpuk ke Lingkar Ramayana, memunculkan sisi konflik baru (7, 10) yang menuntut re-coloring."

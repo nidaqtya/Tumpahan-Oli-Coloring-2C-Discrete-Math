@@ -1,3 +1,5 @@
+
+from algorithms.registry import AlgorithmRegistry
 from core.base_algorithm import BaseGraphAlgorithm
 from core.graph_model import SpatialGraphModel
 
@@ -62,7 +64,6 @@ class DSATURColoring(BaseGraphAlgorithm):
         )
 
         while any(color is None for color in self.colors.values()):
-
             uncolored_nodes = [
                 node for node in nodes
                 if self.colors[node] is None
@@ -98,7 +99,16 @@ class DSATURColoring(BaseGraphAlgorithm):
 
     def handle_dynamic_event(self, event_data):
         """Menambahkan konflik baru dan menjalankan ulang DSATUR."""
-        edge = event_data.get("edge")
+
+        # Event pemicu konflik pada simpul tidak menambahkan sisi baru
+        if event_data.get("type") == "CONFLICT_NODE_TRIGGER":
+            return self.colors
+
+        # Membaca sisi konflik dari beberapa kemungkinan format
+        edge = event_data.get("target_edge") or event_data.get("edge")
+
+        if edge is None and "from" in event_data and "to" in event_data:
+            edge = (event_data["from"], event_data["to"])
 
         if edge is not None:
             u, v = edge
@@ -108,9 +118,20 @@ class DSATURColoring(BaseGraphAlgorithm):
                     "Simpul konflik tidak ditemukan dalam graf."
                 )
 
-            self.model.add_weighted_edge(u, v, 1.0)
+            weight = event_data.get(
+                "new_weight",
+                event_data.get("weight", 1.0)
+            )
 
+            self.model.add_weighted_edge(u, v, weight)
+
+            # Jika graf berarah, tambahkan hubungan arah sebaliknya juga
             if self.graph.is_directed():
-                self.model.add_weighted_edge(v, u, 1.0)
+                self.model.add_weighted_edge(v, u, weight)
 
         return self.run()
+
+
+# Registrasi algoritma ke AlgorithmRegistry
+AlgorithmRegistry.register("dsatur", DSATURColoring)
+AlgorithmRegistry.register_alias("weighted_dsatur", "dsatur")

@@ -22,7 +22,7 @@ solver = DSATURColoring(model)
 result = solver.run()
 
 
-# 3. Mengecek validitas hasil pewarnaan
+# 3. Mengecek validitas hasil pewarnaan awal
 conflicts = [
     (u, v)
     for u, v in model.nx_graph.edges()
@@ -40,7 +40,7 @@ color_names = {
 }
 
 
-# 5. Menampilkan hasil
+# 5. Menampilkan hasil pewarnaan awal
 print("\n=== HASIL GRAPH COLORING DSATUR ===")
 print("Jumlah simpul:", len(result))
 print("Jumlah sisi konflik:", model.nx_graph.number_of_edges())
@@ -57,4 +57,44 @@ for color in sorted(set(result.values())):
         if result[node] == color
     ]
 
-    print(f"{color_names[color]}: {nodes}")
+    print(f"{color_names.get(color, color)}: {nodes}")
+
+
+# 6. Menguji penambahan sisi konflik baru antara V7 dan V10
+print("\n=== PENGUJIAN DYNAMIC EVENT ===")
+
+new_result = solver.handle_dynamic_event({
+    "type": "ADD_CONFLICT_EDGE",
+    "from": 7,
+    "to": 10,
+    "weight": 2.0
+})
+
+
+# 7. Mengecek validitas hasil pewarnaan setelah event
+new_conflicts = [
+    (u, v)
+    for u, v in model.nx_graph.edges()
+    if new_result[u] == new_result[v]
+]
+
+new_is_valid = len(new_conflicts) == 0
+
+
+# 8. Menampilkan hasil setelah dynamic event
+print("Jumlah simpul:", len(new_result))
+print("Jumlah sisi konflik:", model.nx_graph.number_of_edges())
+print("Jumlah warna:", len(set(new_result.values())))
+print("Konflik warna:", new_conflicts)
+print("Valid:", new_is_valid)
+
+print("\nPembagian warna setelah event:")
+
+for color in sorted(set(new_result.values())):
+    nodes = [
+        f"V{node}"
+        for node in sorted(new_result)
+        if new_result[node] == color
+    ]
+
+    print(f"{color_names.get(color, color)}: {nodes}")

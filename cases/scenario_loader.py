@@ -20,7 +20,7 @@ class ScenarioLoader:
 
     def build_graph_model(self) -> SpatialGraphModel:
         topology = self.data.get("topology", self.data)
-        model = SpatialGraphModel()
+        model = SpatialGraphModel(directed=False)
 
         for node in topology.get("nodes", []):
             model.add_spatial_node(
@@ -31,7 +31,10 @@ class ScenarioLoader:
 
         for edge in topology.get("edges", []):
             model.add_weighted_edge(
-                u=edge["from"], v=edge["to"], weight=edge["weight"]
+                u=edge["from"],
+                v=edge["to"],
+                weight=edge.get("weight", 1.0),
+                capacity=edge.get("capacity")
             )
 
         return model

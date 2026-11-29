@@ -1,1 +1,3 @@
-from algorithms import pathfinding
+from algorithms.registry import AlgorithmRegistry
+
+__all__ = ["AlgorithmRegistry"]

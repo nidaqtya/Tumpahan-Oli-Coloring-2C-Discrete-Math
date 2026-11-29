@@ -10,10 +10,13 @@ class DSATURColoring(BaseGraphAlgorithm):
         self.colors = {}
 
     def get_neighbors(self, node):
-        """Mengambil tetangga dengan menganggap konflik dua arah."""
-        neighbors = set(self.graph.successors(node))
-        neighbors.update(self.graph.predecessors(node))
-        return neighbors
+        """Mengambil seluruh tetangga dengan memperhatikan arah graf."""
+        if self.graph.is_directed():
+            neighbors = set(self.graph.successors(node))
+            neighbors.update(self.graph.predecessors(node))
+            return neighbors
+
+        return set(self.graph.neighbors(node))
 
     def get_saturation_degree(self, node):
         """Menghitung jumlah warna berbeda pada tetangga."""
@@ -94,7 +97,7 @@ class DSATURColoring(BaseGraphAlgorithm):
         return self.colors
 
     def handle_dynamic_event(self, event_data):
-        """Menangani perubahan graf dan menjalankan ulang pewarnaan."""
+        """Menambahkan konflik baru dan menjalankan ulang DSATUR."""
         edge = event_data.get("edge")
 
         if edge is not None:
@@ -106,6 +109,8 @@ class DSATURColoring(BaseGraphAlgorithm):
                 )
 
             self.model.add_weighted_edge(u, v, 1.0)
-            self.model.add_weighted_edge(v, u, 1.0)
+
+            if self.graph.is_directed():
+                self.model.add_weighted_edge(v, u, 1.0)
 
         return self.run()

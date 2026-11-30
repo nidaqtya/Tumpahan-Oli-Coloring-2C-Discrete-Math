@@ -34,12 +34,12 @@ def build_parser() -> argparse.ArgumentParser:
         "-a",
         "--algorithm",
         default=None,
-        help="Registry key/alias algoritma (mis. pathfinding, spanning_tree).",
+        help="Registry key/alias algoritma (mis. greedy, dsatur).",
     )
     return parser
 
 
-def run_single(yaml_path: Path, algorithm_override: Optional[str] = None) -> SimulationResult:
+def run_single(yaml_path: Path, algorithm_override: Optional[str] = None, save_images: bool = False,) -> SimulationResult:
     loader = ScenarioLoader(yaml_path)
     metadata = loader.get_metadata()
     plan = loader.get_execution_plan()
@@ -52,12 +52,20 @@ def run_single(yaml_path: Path, algorithm_override: Optional[str] = None) -> Sim
 
     runner = SimulationRunner(solver=solver, plan=plan, metadata=metadata)
     runner.attach(ConsoleReportObserver())
-    runner.attach(VisualizerSnapshotObserver(graph_model.nx_graph))
+    runner.attach(
+        VisualizerSnapshotObserver(
+            graph_model.nx_graph,
+            save_images=save_images,
+            filename_prefix=algorithm_key,
+        )
+    )
     runner.attach(TraceExportObserver(solver))
     return runner.execute()
 
 
 def main(argv: Optional[List[str]] = None) -> None:
+    AlgorithmRegistry.register_coloring_algorithms()
+
     args = build_parser().parse_args(argv)
     scenario_paths = collect_scenario_paths(args.scenarios, include_all=args.all)
 

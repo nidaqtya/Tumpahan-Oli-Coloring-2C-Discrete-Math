@@ -7,6 +7,10 @@ from core.graph_model import SpatialGraphModel
 
 class GreedyColoring(BaseGraphAlgorithm):
     """Algoritma Dasar Pewarnaan Graf (Greedy Approach)."""
+    SUPPORTED_EVENT_TYPES = frozenset({
+        "CONFLICT_NODE_TRIGGER",
+        "ADD_CONFLICT_EDGE",
+    })
 
     def __init__(self, model: SpatialGraphModel):
         super().__init__(model)

@@ -6,6 +6,10 @@ from core.graph_model import SpatialGraphModel
 
 class DSATURColoring(BaseGraphAlgorithm):
     """Algoritma Graph Coloring menggunakan metode DSATUR."""
+    SUPPORTED_EVENT_TYPES = frozenset({
+        "CONFLICT_NODE_TRIGGER",
+        "ADD_CONFLICT_EDGE",
+    })
 
     def __init__(self, model: SpatialGraphModel):
         super().__init__(model)

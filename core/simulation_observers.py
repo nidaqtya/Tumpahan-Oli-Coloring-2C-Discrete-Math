@@ -1,29 +1,62 @@
 from typing import Any, Dict
-from pathlib import Path
-from typing import Any, Dict, Optional
 
 from config.settings import OUTPUT_DIR
 from core.base_algorithm import BaseGraphAlgorithm
 from core.simulation_runner import RerouteResult, SimulationObserver, SimulationResult
 from core.visualizer import SimpleGraphVisualizer
 
-
 class ConsoleReportObserver(SimulationObserver):
+
+    @staticmethod
+    def format_color_groups(color_map):
+        """Mengelompokkan node berdasarkan warna."""
+        if not color_map:
+            return "Tidak ada data pewarnaan."
+
+        groups = {}
+
+        for node, color in color_map.items():
+            groups.setdefault(color, []).append(node)
+
+        lines = []
+        for color, nodes in sorted(groups.items()):
+            lines.append(f"  Warna {color}: {sorted(nodes)}")
+
+        return "\n".join(lines)
 
     def on_initial_route(self, result: SimulationResult) -> None:
         print(f"=== RUNNING SIMULATION: {result.metadata['title']} ===")
         print(f"Algorithm: {result.algorithm_name}")
-        print(f"-> Rute Awal  : {result.initial_path} (Cost: {result.initial_cost})")
+
+        if result.initial_colors is not None:
+            print("\n=== PEWARNAAN AWAL ===")
+            print(f"Jumlah warna: {len(set(result.initial_colors.values()))}")
+            print(self.format_color_groups(result.initial_colors))
+        else:
+            print(
+                f"-> Rute Awal: {result.initial_path} "
+                f"(Cost: {result.initial_cost})"
+            )
 
     def on_reroute(self, result: SimulationResult, reroute: RerouteResult) -> None:
         print(f"\n[EVENT INJECTED] {reroute.description}")
-        print(f"-> Rute Baru  : {reroute.path} (Cost: {reroute.cost})")
+
+        if reroute.color_map is not None:
+            print("\n=== HASIL PEWARNAAN SETELAH EVENT ===")
+            print(f"Jumlah warna: {len(set(reroute.color_map.values()))}")
+            print(self.format_color_groups(reroute.color_map))
+        else:
+            print(
+                f"-> Rute Baru: {reroute.path} "
+                f"(Cost: {reroute.cost})"
+            )
 
     def on_event_skipped(self, result: SimulationResult, event: Dict[str, Any]) -> None:
         print(
             f"\n[EVENT SKIPPED] {event.get('type')} "
-            f"tidak didukung oleh {result.algorithm_name} (butuh algoritma kategori lain)."
+            f"tidak didukung oleh {result.algorithm_name}."
         )
+
 
 
 
@@ -56,8 +89,8 @@ class VisualizerSnapshotObserver(SimulationObserver):
         self.visualizer.draw_snapshot(
             title=(
                 f"Kondisi Normal - {result.metadata['title']}\n"
-                f"{label_prefix}: {result.initial_path} "
-                f"(Cost: {result.initial_cost})"
+                f"Alokasi Gelombang: "
+                f"{len(set(color_map.values())) if color_map is not None else result.initial_cost}"
             ),
             active_path=result.initial_path,
             color_map=color_map,
@@ -84,8 +117,8 @@ class VisualizerSnapshotObserver(SimulationObserver):
         self.visualizer.draw_snapshot(
             title=(
                 f"Event: {reroute.description}\n"
-                f"{label_prefix}: {reroute.path} "
-                f"(Cost: {reroute.cost})"
+                f"Alokasi Gelombang: "
+                f"{len(set(color_map.values())) if color_map is not None else reroute.cost}"
             ),
             active_path=reroute.path,
             highlighted_edge=reroute.target_edge,

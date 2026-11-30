@@ -129,6 +129,8 @@ Karakteristik:
 - Hasil pewarnaan bergantung pada urutan simpul.
 - Tidak selalu menghasilkan pembagian jumlah simpul yang merata.
 
+Pada implementasi ini, simpul diproses berdasarkan urutan ID secara menaik, mulai dari V1 hingga V12. Apabila terjadi penambahan sisi konflik, algoritma akan melakukan pewarnaan ulang terhadap seluruh simpul menggunakan struktur graf terbaru. Dengan demikian, setiap hasil pewarnaan tetap diperiksa berdasarkan hubungan konflik yang berlaku.
+
 ### 3.2 DSATUR (Degree of Saturation)
 
 DSATUR merupakan algoritma pewarnaan graf yang menentukan urutan simpul berdasarkan derajat saturasi (*saturation degree*).
@@ -195,17 +197,17 @@ Kedua algoritma dijalankan kembali untuk melihat respons terhadap perubahan graf
 
 ### 4.4 Respons Algoritma terhadap Perubahan Graf
 
-Berdasarkan hasil simulasi CLI:
+Berdasarkan hasil simulasi CLI, kedua algoritma menunjukkan respons yang berbeda terhadap penambahan sisi konflik antara V7 dan V10.
 
-**Greedy Coloring**
-- Menghasilkan urutan awal: `[1, 3, 6, 8, 11, 2, 4, 7, 9, 12, 5, 10]`.
-- Setelah penambahan sisi konflik (V7, V10), urutan yang ditampilkan tetap sama.
-- Tidak terlihat perubahan urutan pewarnaan pada hasil simulasi tersebut.
+Greedy Coloring
+- Menghasilkan urutan pemrosesan simpul awal: [1, 3, 6, 8, 11, 2, 4, 7, 9, 12, 5, 10].
+- Setelah penambahan sisi konflik (V7, V10), urutan pemrosesan simpul tetap sama.
+- Tidak terjadi perubahan urutan pemrosesan karena Greedy Coloring tetap mengikuti urutan simpul yang telah ditentukan.
 
-**DSATUR**
-- Menghasilkan urutan awal: `[2, 5, 7, 10, 1, 3, 6, 8, 11, 4, 9, 12]`.
-- Setelah penambahan sisi konflik (V7, V10), urutannya berubah menjadi `[2, 5, 10, 1, 3, 6, 8, 11, 4, 7, 9, 12]`.
-- Perubahan tersebut menunjukkan bahwa urutan pemilihan simpul DSATUR menyesuaikan kondisi graf setelah terjadi penambahan konflik.
+DSATUR
+- Menghasilkan urutan pemrosesan simpul awal: [2, 5, 7, 10, 1, 3, 6, 8, 11, 4, 9, 12].
+- Setelah penambahan sisi konflik (V7, V10), urutan pemrosesan berubah menjadi [2, 5, 10, 1, 3, 6, 8, 11, 4, 7, 9, 12].
+- Perubahan tersebut menunjukkan bahwa DSATUR menyesuaikan prioritas pemilihan simpul berdasarkan derajat saturasi dan derajat simpul pada struktur graf terbaru.
 
 ---
 
@@ -310,15 +312,29 @@ Masuk ke direktori proyek:
 cd Tumpahan-Oli-Coloring-2C-Discrete-Math
 ```
 
-### 6.3 Instalasi Dependensi
+### 6.3 Membuat dan Mengaktifkan Virtual Environment
+
+Buat virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Aktifkan virtual environment pada Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 6.4 Instalasi Dependensi
 
 Jalankan perintah berikut:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Perintah tersebut akan menginstal pustaka yang dibutuhkan oleh program berdasarkan daftar pada `requirements.txt`.
+Perintah tersebut akan menginstal seluruh pustaka yang dibutuhkan, termasuk NetworkX, PyYAML, Pandas, OpenPyXL, Matplotlib, dan Pytest.
 
 ---
 

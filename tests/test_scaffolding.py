@@ -98,9 +98,30 @@ class SOTAScaffoldingAuditor:
 
 
 # Fungsi tes otomatis untuk PyTest
-def test_static_dijkstra_baseline():
-    from algorithms.pathfinding.static_dijkstra import StaticDijkstra
+def test_static_graph_coloring_baseline():
+    from algorithms.registry import AlgorithmRegistry
     from config.settings import DEFAULT_YAML_SCENARIO
 
-    auditor = SOTAScaffoldingAuditor(StaticDijkstra, str(DEFAULT_YAML_SCENARIO))
-    assert auditor.run_full_diagnostic() is True
+    AlgorithmRegistry.register_coloring_algorithms()
+
+    loader = ScenarioLoader(str(DEFAULT_YAML_SCENARIO))
+    model = loader.build_graph_model()
+    graph = model.nx_graph
+
+    for algorithm in ["greedy", "dsatur"]:
+        solver = AlgorithmRegistry.create(algorithm, model)
+        coloring = solver.run()
+
+        assert isinstance(coloring, dict)
+        assert set(coloring) == set(graph.nodes)
+        assert all(color is not None for color in coloring.values())
+
+        conflicts = [
+            (u, v)
+            for u, v in graph.edges()
+            if coloring[u] == coloring[v]
+        ]
+
+        assert conflicts == [], (
+            f"{algorithm}: ditemukan konflik warna {conflicts}"
+        )

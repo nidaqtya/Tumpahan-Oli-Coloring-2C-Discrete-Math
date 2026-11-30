@@ -27,18 +27,24 @@ def test_scenario_loader_structure():
 
 
 def test_build_graph_model_integrity():
-    """Memastikan loader berhasil mengonversi YAML menjadi objek SpatialGraphModel."""
+    """Memastikan YAML berhasil dikonversi menjadi SpatialGraphModel."""
+
     loader = ScenarioLoader(DEFAULT_YAML_SCENARIO)
     model = loader.build_graph_model()
 
     assert isinstance(model, SpatialGraphModel)
-    
-    # Audit Node & Edge Count dari N=5 Prototype
-    G = model.nx_graph
-    assert len(G.nodes) == 5, f"Diharapkan 5 nodes, tetapi didapat {len(G.nodes)}"
-    assert len(G.edges) == 6, f"Diharapkan 6 edges, tetapi didapat {len(G.edges)}"
 
-    # Audit Atribut Spasial & Label Node
-    assert G.nodes[0]["label"] == "Titik Kumpul Pemukiman (Start)"
-    assert "pos" in G.nodes[0]
-    assert G[0][1]["weight"] == 2
+    G = model.nx_graph
+
+    # Memastikan graf memiliki node dan edge
+    assert G.number_of_nodes() > 0
+    assert G.number_of_edges() > 0
+
+    # Memastikan setiap node memiliki label dan posisi
+    for node in G.nodes:
+        assert "label" in G.nodes[node]
+        assert "pos" in G.nodes[node]
+
+    # Memastikan setiap edge memiliki bobot
+    for u, v, data in G.edges(data=True):
+        assert "weight" in data

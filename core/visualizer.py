@@ -19,6 +19,7 @@ class SimpleGraphVisualizer:
         active_path=None,
         highlighted_edge=None,
         color_map: Optional[Dict[int, int]] = None,
+        save_path: Optional[str] = None,
     ):
         """Menggambar snapshot kondisi graf (mendukung mode pathfinding & graph coloring)."""
         fig, ax = plt.subplots(figsize=(13, 6))
@@ -209,4 +210,10 @@ class SimpleGraphVisualizer:
         ax.margins(0.12)
         ax.axis("off")
         plt.tight_layout()
+
+        if save_path:
+            plt.savefig(save_path, dpi=300, bbox_inches="tight")
+            print(f"[SUCCESS] Gambar disimpan: {save_path}")
+
         plt.show()
+        plt.close(fig)

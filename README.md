@@ -8,6 +8,21 @@ Dua algoritma pewarnaan graf digunakan untuk menyelesaikan permasalahan ini, yai
 
 ---
 
+## Identitas Kelompok
+
+**Mata Kuliah:** Matematika Diskrit Lanjut  
+**Kelas:** 2C-D4  
+**Kelompok:** 4
+
+| No. | Nama Anggota | NIM |
+|---:|---|---|
+| 1 | Falisha Reyhana | 251524067 |
+| 2 | Najla Gianneta Agisny | 251524080 |
+| 3 | Nida Atqiya | 251524082 |
+| 4 | Salsabila Ramdhani Zahra | 251524086 |
+
+---
+
 ## 1. Deskripsi Studi Kasus
 
 Tumpahan oli di jalan dapat menyebabkan permukaan jalan menjadi licin dan meningkatkan risiko kecelakaan bagi pengguna jalan. Proses pembersihan perlu dilakukan dengan memperhatikan kondisi lalu lintas dan hubungan antarsegmen jalan agar kegiatan pembersihan tidak menimbulkan konflik tambahan.
